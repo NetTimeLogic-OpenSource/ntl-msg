@@ -1,0 +1,169 @@
+syntax = "proto3";
+package uwm_messages;
+
+// Messages sent by the client.
+// This messages serves as a wrapper for all the possible messages that the client can send.
+message ClientMessage {
+  oneof message {
+    CoreAttrId subscribe_request = 1;
+    CoreAttrId unsubscribe_request = 2;
+    SingleData attribute_update = 3;
+    CoreAttrId multi_data_request = 4;
+    CoreAttrId single_data_request = 5;
+  }
+}
+
+// Messages sent by the server.
+// This messages serves as a wrapper for all the possible messages that the server can send.
+message ServerMessage {
+  oneof response {
+    SingleData attribute_update = 1;
+    ConfigUpdate config_update = 2;
+    UpdateResponse update_response = 3;
+    MultiData multi_data_response = 4;
+    SingleData single_data_response = 5;
+    Info info = 6;
+    Error error = 7;
+  }
+}
+
+enum AttributeType {
+  // TextCard
+  TEXT = 0;
+  // IntegerCard (unsigned)
+  UNSIGNED = 1;
+  UNSIGNED_LONG = 2;
+  // IntegerCard (signded)
+  SIGNED = 3;
+  SIGNED_LONG = 4;
+  // CheckboxCard
+  BOOL = 5;
+  // Float (32 bit)
+  FLOAT = 6;
+  // DropdownOption
+  DROPDOWN_OPTION = 7;
+}
+
+message CoreAttrId {
+  uint32 core_id = 1;
+  uint32 core_instance_num = 2;
+  string attr_id = 3;
+  AttributeType attr_type = 4;
+  optional uint32 attr_idx = 5;
+}
+
+message SingleData {
+  CoreAttrId core_attr_id = 1;
+  bool is_valid = 2;
+  oneof data {
+    string text_data = 3;
+    uint32 unsigned_data = 4;
+    uint64 unsigned_long_data = 5;
+    int32 signed_data = 6;
+    int64 signed_long_data = 7;
+    bool bool_data = 8;
+    float float_data = 9;
+  }
+}
+
+message MultiData {
+  CoreAttrId core_attr_id = 1;
+  oneof data {
+    MultiDataText text_data = 2;
+    MultiDataUnsigned unsigned_data = 3;
+    MultiDataSigned signed_data = 4;
+    MultiDataBool bool_data = 5;
+    MultiDataFloat float_data = 6;
+    MultiDataOptions options_data = 7;
+  };
+}
+
+message MultiDataText {
+  repeated string data = 1;
+}
+
+message MultiDataUnsigned {
+  repeated uint32 data = 1;
+}
+
+message MultiDataSigned {
+  repeated int32 data = 1;
+}
+
+message MultiDataBool {
+  repeated bool data = 1;
+}
+
+message MultiDataFloat {
+  repeated float data = 1;
+}
+
+message MultiDataOptions {
+  repeated DropdownOption data = 1;
+}
+
+message DropdownOption {
+  uint32 key = 1;
+  string name = 2;
+}
+
+message UpdateResponse {
+  CoreAttrId core_attr_id = 1;
+  bool update_success = 2;
+}
+
+message CoreInstance {
+  uint32 instance_num = 1;
+  uint32 base_addr = 2;
+  uint32 size = 3;
+}
+
+message CoreConfig {
+  uint32 core_id = 1;
+  string short_name = 2;
+  string long_name = 3;
+  repeated CoreInstance instances = 4;
+}
+
+message ConfigUpdate {
+  repeated CoreConfig configs = 1;
+}
+
+/*
+ * Information messages
+ */
+
+enum InfoCode {
+  // General information message
+  GENERAL_INFO = 0;
+  // Configuration update started
+  CONFIG_UPDATE_STARTED = 1;
+  // Configuration update finished
+  CONFIG_UPDATE_FINISHED = 2;
+}
+
+message Info {
+  InfoCode code = 1;
+  string message = 2;
+}
+
+/*
+ * Error messages
+ */
+
+enum ErrorCode {
+  // The subscription request was invalid.
+  INVALID_SUBSCRIPTION_REQUEST = 0;
+
+  INVALID_ATTRIBUTE_UPDATE = 1;
+
+  INVALID_MULTI_DATA_REQUEST = 2;
+  // The subscription request was valid but the server could not process it.
+  SERVER_ERROR = 3;
+}
+
+message Error {
+  ErrorCode code = 1;
+  string message = 2;
+}
+
