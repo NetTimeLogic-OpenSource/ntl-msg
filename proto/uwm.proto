@@ -1,11 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+// Copyright (c) 2025-2026 NetTimeLogic GmbH
+
 syntax = "proto3";
-package uwm_messages;
+package uwm.v1;
 
 // Messages sent by the client.
-// This messages serves as a wrapper for all the possible messages that the client can send.
+// This message serves as a wrapper for all the possible messages that the client can send.
 message ClientMessage {
   oneof message {
-    CoreAttrId subscribe_request = 1;
+    SubscribeRequest subscribe_request = 1;
     CoreAttrId unsubscribe_request = 2;
     SingleData attribute_update = 3;
     CoreAttrId multi_data_request = 4;
@@ -14,9 +17,9 @@ message ClientMessage {
 }
 
 // Messages sent by the server.
-// This messages serves as a wrapper for all the possible messages that the server can send.
+// This message serves as a wrapper for all the possible messages that the server can send.
 message ServerMessage {
-  oneof response {
+  oneof message {
     SingleData attribute_update = 1;
     ConfigUpdate config_update = 2;
     UpdateResponse update_response = 3;
@@ -28,20 +31,36 @@ message ServerMessage {
 }
 
 enum AttributeType {
+  ATTRIBUTE_TYPE_UNSPECIFIED = 0;
   // TextCard
-  TEXT = 0;
+  ATTRIBUTE_TYPE_TEXT = 1;
   // IntegerCard (unsigned)
-  UNSIGNED = 1;
-  UNSIGNED_LONG = 2;
-  // IntegerCard (signded)
-  SIGNED = 3;
-  SIGNED_LONG = 4;
+  ATTRIBUTE_TYPE_UNSIGNED = 2;
+  ATTRIBUTE_TYPE_UNSIGNED_LONG = 3;
+  // IntegerCard (signed)
+  ATTRIBUTE_TYPE_SIGNED = 4;
+  ATTRIBUTE_TYPE_SIGNED_LONG = 5;
   // CheckboxCard
-  BOOL = 5;
+  ATTRIBUTE_TYPE_BOOL = 6;
   // Float (32 bit)
-  FLOAT = 6;
+  ATTRIBUTE_TYPE_FLOAT = 7;
   // DropdownOption
-  DROPDOWN_OPTION = 7;
+  ATTRIBUTE_TYPE_DROPDOWN_OPTION = 8;
+}
+
+// Controls when the server pushes attribute updates to a subscriber.
+enum UpdateMode {
+  // Defaults to UPDATE_MODE_ON_CHANGE.
+  UPDATE_MODE_UNSPECIFIED = 0;
+  // Push only when the value hash changed.
+  UPDATE_MODE_ON_CHANGE = 1;
+  // Push on every poll cycle, even if the value is unchanged.
+  UPDATE_MODE_ALWAYS = 2;
+}
+
+message SubscribeRequest {
+  CoreAttrId core_attr_id = 1;
+  UpdateMode update_mode = 2;
 }
 
 message CoreAttrId {
@@ -75,7 +94,7 @@ message MultiData {
     MultiDataBool bool_data = 5;
     MultiDataFloat float_data = 6;
     MultiDataOptions options_data = 7;
-  };
+  }
 }
 
 message MultiDataText {
@@ -134,12 +153,13 @@ message ConfigUpdate {
  */
 
 enum InfoCode {
+  INFO_CODE_UNSPECIFIED = 0;
   // General information message
-  GENERAL_INFO = 0;
+  INFO_CODE_GENERAL_INFO = 1;
   // Configuration update started
-  CONFIG_UPDATE_STARTED = 1;
+  INFO_CODE_CONFIG_UPDATE_STARTED = 2;
   // Configuration update finished
-  CONFIG_UPDATE_FINISHED = 2;
+  INFO_CODE_CONFIG_UPDATE_FINISHED = 3;
 }
 
 message Info {
@@ -152,18 +172,16 @@ message Info {
  */
 
 enum ErrorCode {
+  ERROR_CODE_UNSPECIFIED = 0;
   // The subscription request was invalid.
-  INVALID_SUBSCRIPTION_REQUEST = 0;
-
-  INVALID_ATTRIBUTE_UPDATE = 1;
-
-  INVALID_MULTI_DATA_REQUEST = 2;
+  ERROR_CODE_INVALID_SUBSCRIPTION_REQUEST = 1;
+  ERROR_CODE_INVALID_ATTRIBUTE_UPDATE = 2;
+  ERROR_CODE_INVALID_MULTI_DATA_REQUEST = 3;
   // The subscription request was valid but the server could not process it.
-  SERVER_ERROR = 3;
+  ERROR_CODE_SERVER_ERROR = 4;
 }
 
 message Error {
   ErrorCode code = 1;
   string message = 2;
 }
-

@@ -15,4 +15,4 @@
  */
 
 #![allow(clippy::all, clippy::pedantic, clippy::nursery)]
-include!(concat!(env!("OUT_DIR"), "/uwm_messages.rs"));
+include!(concat!(env!("OUT_DIR"), "/uwm.v1.rs"));
