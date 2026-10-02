@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0] - 2026-10-02
+### Added
+- `SingleData.timestamp_ms`: optional Unix ms when the server took a live
+  sample, set only for timestamped series.
+- `MultiData.timestamps_ms`: Unix ms per history sample, index-aligned with
+  `data`; empty for untimed series.
+
 ## [0.2.0] - 2026-07-20
 ### Added
 - `SubscribeRequest` message wrapping `CoreAttrId` with new `UpdateMode` enum:

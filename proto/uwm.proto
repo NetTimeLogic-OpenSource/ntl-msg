@@ -83,6 +83,8 @@ message SingleData {
     bool bool_data = 8;
     float float_data = 9;
   }
+  // Unix ms when the server took the sample; set only for timestamped series.
+  optional uint64 timestamp_ms = 10;
 }
 
 message MultiData {
@@ -95,6 +97,8 @@ message MultiData {
     MultiDataFloat float_data = 6;
     MultiDataOptions options_data = 7;
   }
+  // Unix ms per sample, index-aligned with data; empty for untimed series.
+  repeated uint64 timestamps_ms = 8;
 }
 
 message MultiDataText {
