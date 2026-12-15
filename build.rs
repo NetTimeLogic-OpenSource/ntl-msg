@@ -14,11 +14,10 @@
  *      except according to those terms.
  */
 
-extern crate prost_build;
-
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    println!("cargo:rerun-if-changed=./proto/uwm.proto");
+    println!("cargo:rerun-if-changed=proto/uwm.proto");
 
-    prost_build::compile_protos(&["uwm.proto"], &["./proto"]).unwrap();
+    let file_descriptors = protox::compile(["uwm.proto"], ["proto"])?;
+    prost_build::compile_fds(file_descriptors)?;
     Ok(())
 }

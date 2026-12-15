@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.1] - 2026-12-15
+### Changed
+- `build.rs` compiles `uwm.proto` with protox instead of protoc, so building
+  the crate no longer needs protoc installed.
+
 ## [0.3.0] - 2026-10-02
 ### Added
 - `SingleData.timestamp_ms`: optional Unix ms when the server took a live
